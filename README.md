@@ -2,7 +2,9 @@
 
 TypeScript context-aware filters for safely inserting untrusted values into HTML, URI, and CSS output.
 
-This package is built for Node.js applications and supports both CommonJS and ES module imports.
+TypeScript/JavaScript applications can use contextAwareXss in Node.js or through a bundler, with both CommonJS and ES module imports supported.
+
+This library provides context-specific output encoding, not HTML sanitization. It does not remove arbitrary markup or replace a sanitizer when HTML must be parsed and rendered.
 
 ## Requirements
 
@@ -11,7 +13,7 @@ This package is built for Node.js applications and supports both CommonJS and ES
 ## Installation
 
 ```sh
-npm install --save-dev context-aware-xss
+npm install context-aware-xss
 ```
 
 ## Usage
@@ -81,37 +83,26 @@ app.listen(3000);
 
 ### Browser
 
-When using a bundler, import the package and set the result inside the matching DOM context:
+In browser applications, use DOM APIs such as `textContent` and `setAttribute` for browser-side string insertion. When constructing links, validate or allowlist URL schemes before assigning `href`:
 
 ```js
-import {
-  inHTMLData,
-  inDoubleQuotedAttr,
-  uriInDoubleQuotedAttr,
-} from "context-aware-xss";
-
 const name = new URLSearchParams(location.search).get("name") ?? "";
 
 const heading = document.querySelector("#name");
-heading.textContent = inHTMLData(name);
+heading.textContent = name;
 
 const link = document.querySelector("#profile-link");
-link.setAttribute("title", inDoubleQuotedAttr(name));
-link.setAttribute("href", uriInDoubleQuotedAttr(name));
+link.setAttribute("title", name);
+const rawUrl = new URLSearchParams(location.search).get("url") ?? "";
+const url = new URL(rawUrl, location.origin);
+if (rawUrl && ("http:" === url.protocol || "https:" === url.protocol)) {
+  link.setAttribute("href", url.href);
+}
 ```
 
-For direct browser module usage, serve the project's `dist/esm` directory and import the built entry point:
+When a filter is used for server-rendered HTML, select one that matches the exact output context. DOM APIs that insert text or attributes do not need HTML output encoding.
 
-```html
-<script type="module">
-  import { inHTMLData } from "/dist/esm/index.js";
 
-  const name = new URLSearchParams(location.search).get("name") ?? "";
-  document.querySelector("#name").textContent = inHTMLData(name);
-</script>
-```
-
-In browser applications, prefer setting text with `textContent` or `innerText`. HTML filters are intended for server-like string insertion; DOM APIs that do not parse HTML as markup are the safest way to render user-controlled text.
 
 ## HTML filters
 
@@ -125,7 +116,9 @@ In browser applications, prefer setting text with `textContent` or `innerText`. 
 
 ## URI filters
 
-URI filters encode values and, where appropriate, prevent blacklisted protocols such as `javascript:`, `data:`, and `vbscript:` from being used in URI attributes.
+URI filters encode values and, where appropriate, prevent blacklisted protocols such as `javascript:`, `data:`, and `vbscript:` from being used in URI attributes. Use full-URI filters for complete URLs and path, query, component, or fragment filters only for the corresponding URI portion.
+
+For a user-controlled link, validate the complete URL and allowed schemes in addition to choosing the matching URI filter.
 
 ### Full URI
 
