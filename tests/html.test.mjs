@@ -24,12 +24,24 @@ describe("HTML filters", () => {
     assert.equal(xss.inHTMLComment("a\u0000b"), "a\uFFFDb");
   });
 
+  it("handles null characters in HTML text", () => {
+    assert.equal(xss.inHTMLData("a\u0000<b"), "a\uFFFD&lt;b");
+  });
+
   it("encodes double-quoted attributes", () => {
     assert.equal(xss.inDoubleQuotedAttr('a"b'), "a&quot;b");
   });
 
+  it("handles null characters in double-quoted attributes", () => {
+    assert.equal(xss.inDoubleQuotedAttr('a\0"b'), "a\uFFFD&quot;b");
+  });
+
   it("encodes single-quoted attributes", () => {
     assert.equal(xss.inSingleQuotedAttr("a'b"), "a&#39;b");
+  });
+
+  it("handles null characters in single-quoted attributes", () => {
+    assert.equal(xss.inSingleQuotedAttr("a\0'b"), "a\uFFFD&#39;b");
   });
 
   it("encodes unquoted attribute state-breaking characters", () => {

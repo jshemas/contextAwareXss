@@ -70,6 +70,15 @@ function replaceValue(value: unknown, pattern: RegExp, replacer: (...args: unkno
 }
 
 /**
+ * Normalizes null characters after applying a context-specific encoder.
+ * @param value Encoded string.
+ * @returns The encoded string with null characters replaced by the Unicode replacement character.
+ */
+function replaceNull(value: string): string {
+  return value.replace(NULL, "\uFFFD");
+}
+
+/**
  * Converts a valid Unicode code point to a JavaScript string.
  * @param codePoint Unicode code point.
  * @returns The corresponding string.
@@ -249,15 +258,15 @@ export function getPrivateFilters(): PrivateFilters {
       return "&#96;";
     }),
     doubleEncodeAmpersands: (value) => replaceValue(value, AMP, () => "&amp;"),
-    encodeHtmlData: (value) => replaceValue(value, LT, () => "&lt;"),
+    encodeHtmlData: (value) => replaceNull(replaceValue(value, LT, () => "&lt;")),
     encodeHtmlComment: (value) => replaceValue(value, SPECIAL_COMMENT_CHARS, (match: unknown) => {
       const token = String(match);
       if (token === "\x00") return "\uFFFD";
       if (token === "--!" || token === "--" || token === "-" || token === "]") return `${token} `;
       return `${token.slice(0, -1)} >`;
     }),
-    encodeDoubleQuotedAttr: (value) => replaceValue(value, QUOT, () => "&quot;"),
-    encodeSingleQuotedAttr: (value) => replaceValue(value, SQUOT, () => "&#39;"),
+    encodeDoubleQuotedAttr: (value) => replaceNull(replaceValue(value, QUOT, () => "&quot;")),
+    encodeSingleQuotedAttr: (value) => replaceNull(replaceValue(value, SQUOT, () => "&#39;")),
     encodeUnquotedAttr: (value) => replaceValue(value, SPECIAL_ATTR_VALUE_UNQUOTED_CHARS, (match: unknown) => {
       const character = String(match);
       if (character === "\t") return "&#9;";
