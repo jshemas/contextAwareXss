@@ -1,8 +1,6 @@
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import mocha from 'eslint-plugin-mocha'
-
 const require = createRequire(import.meta.url)
 const { FlatCompat } = require('@eslint/eslintrc')
 const compat = new FlatCompat({ baseDirectory: path.dirname(fileURLToPath(import.meta.url)) })
@@ -52,10 +50,6 @@ export default [
     }),
     ['tests/**/*.ts'],
   ),
-  {
-    ...mocha.configs.recommended,
-    files: ['tests/**/*.ts'],
-  },
   {
     files: ['tests/**/*.ts'],
     rules: {

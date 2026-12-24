@@ -14,19 +14,16 @@
     "ci": "npm run eslint && npm run build && npm run build:declaration && npm run test",
     "eslint:fix": "eslint . --ext .js,.ts --fix",
     "eslint": "eslint . --ext .js,.ts",
-    "test": "npm run build && npm run build:declaration && tsc --project tsconfig.tests.json --noEmit && mocha \"tests/**/*.test.mjs\""
+    "test": "npm run build && npm run build:declaration && tsc --project tsconfig.tests.json --noEmit && node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@types/mocha": "^10.0.10",
     "@types/node": "^18.19.130",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.76.0",
     "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-mocha": "^11.3.0",
     "eslint-plugin-promise": "^7.2.1",
-    "mocha": "^11.8.0",
     "typescript": "6.0.3"
   },
   "engines": {
